@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Khairat Masjid Annur Kanchong Tengah",
+  "short_name": "Khairat Annur",
+  "description": "Daftar ahli khairat kematian dan semak status keahlian.",
+  "start_url": "/",
+  "scope": "/",
+  "theme_color": "#04140E",
+  "background_color": "#04140E",
+  "lang": "ms",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/assets/ikon/portal-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/ikon/portal-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/ikon/portal-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
