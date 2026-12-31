@@ -9,6 +9,7 @@ window.AppConfig = Object.freeze({
 
   MASJID_NAME:  "Masjid Annur Kanchong Tengah",
   MASJID_SHORT: "Masjid Annur",
+  MASJID_LOKASI: "Kanchong Tengah",   // baris kedua di header portal
 
   // Logo penuh (log masuk, kaki halaman) dan simbol sahaja (header, supaya jelas pada saiz kecil).
   // Kalau gambar gagal dimuatkan, tanda mihrab emas dipaparkan sebagai ganti.

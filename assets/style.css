@@ -91,6 +91,7 @@ dialog::backdrop { background: rgba(4, 20, 14, .6); }
 .jenama { display: flex; align-items: center; gap: .75rem; color: inherit; text-decoration: none; }
 .jenama img { object-fit: contain; }
 .portal .jenama { font: 600 1.5rem/1 var(--tajuk); }
+.jenama-nama small { display: block; margin-top: .2rem; font-size: 1.125rem; font-weight: 500; color: var(--emas); }
 .nav { display: flex; gap: 2rem; }
 .nav a { color: var(--krim); text-decoration: none; font-weight: 500; padding: .6rem 0; border-bottom: 2px solid transparent; }
 .nav a:hover { color: var(--emas); }
@@ -155,7 +156,7 @@ progress::-moz-progress-bar { background: var(--hijau-3); }
 .rekod p { margin-top: .25rem; }
 .rekod p strong { display: block; }
 .kosong h2 { font-size: 1.25rem; margin-bottom: .35rem; }
-.kaki { padding: 1.5rem clamp(1.25rem, 5vw, 5rem); border-top: 1px solid var(--garis); color: var(--teks-2); font-size: .9375rem; }
+.kaki { text-align: center; padding: 1.5rem clamp(1.25rem, 5vw, 5rem); border-top: 1px solid var(--garis); color: var(--teks-2); font-size: .9375rem; }
 
 @media (max-width: 60rem) {
   .cara { grid-template-columns: 1fr; }
