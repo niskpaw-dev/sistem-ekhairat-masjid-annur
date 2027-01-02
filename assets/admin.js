@@ -20,7 +20,7 @@
   // ----- Data & sesi -----
   function terima(data) {
     if (!data || !Array.isArray(data.ahli) || !Array.isArray(data.zon)) {
-      throw new Error('Backend Apps Script masih versi lama. Deploy versi baharu dahulu.');
+      throw new Error('Jawapan pelayan tidak lengkap. Muat semula halaman dan cuba lagi.');
     }
     ahli = data.ahli.map(a => Object.assign(a, { status: kunciStatus(a.status) }))
       .sort((a, b) => (b.tarikh || 0) - (a.tarikh || 0));

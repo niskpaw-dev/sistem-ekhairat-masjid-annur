@@ -3,7 +3,7 @@
  * Nama, logo dan nombor WhatsApp dimasukkan ke halaman secara automatik.
  */
 window.AppConfig = Object.freeze({
-  WEB_APP_URL: "https://script.google.com/macros/s/AKfycbx206kzi8vYAiIpNXtSGEoF1kZJA7amxYGpGg6l9deX7bPiVruT2TgMSdow0jOGpXta/exec",
+  WEB_APP_URL: "https://ekhairat-api-annur.madib-wasit.workers.dev/",
 
   WHATSAPP_NO: "60126801752",
 

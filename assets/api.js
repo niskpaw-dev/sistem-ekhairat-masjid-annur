@@ -1,5 +1,5 @@
 /**
- * api.js: panggilan ke Apps Script dengan had masa dan mesej ralat yang jelas.
+ * api.js: panggilan ke API (Cloudflare Worker) dengan had masa dan mesej ralat yang jelas.
  * Ralat dilempar mempunyai .code: OFFLINE, TIMEOUT, SERVER, SESSION, DUPLICATE dan lain-lain.
  */
 (function () {
