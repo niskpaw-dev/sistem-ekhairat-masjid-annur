@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; manifest-src 'self'; img-src 'self' https: data:; connect-src https://ekhairat-api-annur.madib-wasit.workers.dev; form-action 'self'; base-uri 'none'">
-  <script src="assets/pindah.js?v=5"></script>
+  <script src="assets/pindah.js?v=6"></script>
   <meta name="robots" content="noindex, nofollow">
   <title>Admin Khairat, Masjid Annur</title>
   <meta name="theme-color" content="#04140E">
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body class="admin">
 
@@ -34,6 +34,10 @@
       <h1 id="masuk-tajuk">Admin khairat</h1>
       <p id="masuk-teks" data-cfg-text="MASJID_NAME">Masjid Annur Kanchong Tengah</p>
       <div class="medan">
+        <label for="logmasuk">Nama log masuk</label>
+        <input id="logmasuk" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40">
+      </div>
+      <div class="medan">
         <label for="katalaluan">Kata laluan</label>
         <input type="password" id="katalaluan" autocomplete="current-password">
       </div>
@@ -45,6 +49,7 @@
     <header class="kepala">
       <div class="jenama"><img data-logo="simbol" alt="" width="63" height="36"><h1>Khairat <span class="sr-mobil" data-cfg-text="MASJID_SHORT">Masjid Annur</span></h1></div>
       <div class="alat">
+        <span id="siapa" class="siapa sr-mobil"></span>
         <button id="btn-zon" class="btn btn-gelap" data-icon="tambah">Zon</button>
         <button id="btn-segar" class="btn btn-gelap" data-icon="segar"><span class="sr-mobil">Muat semula</span></button>
         <button id="btn-keluar" class="btn btn-gelap" data-icon="keluar"><span class="sr-mobil">Log keluar</span></button>
@@ -86,7 +91,7 @@
 
       <section class="laci-tang">
         <h3>Tanggungan <span id="t-kira"></span></h3>
-        <p class="nota">Tambah atau padam disimpan terus. Perubahan maklumat ahli di atas tidak terjejas.</p>
+        <p id="t-nota" class="nota">Tambah atau padam disimpan terus. Perubahan maklumat ahli di atas tidak terjejas.</p>
         <ul id="t-senarai" class="orang"></ul>
         <form id="formTang" novalidate>
           <div class="medan"><label for="t-nama">Nama tanggungan</label><input id="t-nama" class="besar" maxlength="100" autocomplete="off"></div>
@@ -112,11 +117,11 @@
     </form>
   </dialog>
 
-  <script src="assets/config.js?v=5"></script>
-  <script src="assets/helpers.js?v=5"></script>
-  <script src="assets/api.js?v=5"></script>
-  <script src="assets/auth.js?v=5"></script>
-  <script src="assets/ui.js?v=5"></script>
-  <script src="assets/admin.js?v=5"></script>
+  <script src="assets/config.js?v=6"></script>
+  <script src="assets/helpers.js?v=6"></script>
+  <script src="assets/api.js?v=6"></script>
+  <script src="assets/auth.js?v=6"></script>
+  <script src="assets/ui.js?v=6"></script>
+  <script src="assets/admin.js?v=6"></script>
 </body>
 </html>

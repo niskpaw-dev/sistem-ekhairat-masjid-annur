@@ -12,7 +12,14 @@
   const labelStatus = s => (STATUS.find(x => x[0] === s) || [s, s])[1];
   const kelasStatus = s => ({ 'Aktif': 'aktif', 'Tidak Aktif': 'tidak' })[s] || 'tunggu';
 
+  const PERANAN = { pentadbir: 'Pentadbir', biro: 'Biro Khairat', bendahari: 'Bendahari', wakil_zon: 'Wakil zon' };
+  const KUNCI_NAMA = 'khairat_admin_nama';
+  const paparIC = ic => String(ic).includes('•') ? ic : fmtIC(ic);   // IC bertopeng dipapar seperti diterima
+
   let ahli = [], zon = [];
+  let pengguna = { nama: '', peranan: '' };
+  // Pelayan tetap penentu sebenar. Ini hanya supaya butang yang akan ditolak tidak dipaparkan.
+  const bolehUbah = () => ['pentadbir', 'biro'].includes(pengguna.peranan);
   let tapisStatus = '';
   let buka = null;       // ahli yang sedang dibuka dalam laci
   let asalBorang = '';   // untuk kesan perubahan yang belum disimpan
@@ -25,6 +32,7 @@
     ahli = data.ahli.map(a => Object.assign(a, { status: kunciStatus(a.status) }))
       .sort((a, b) => (b.tarikh || 0) - (a.tarikh || 0));
     zon = data.zon;
+    if (data.pengguna) ikutPeranan(data.pengguna);
     const pilih = $('tapis-zon').value;
     const semua = [...new Set(zon.concat(ahli.map(a => a.zon)))].filter(Boolean).sort((a, b) => a.localeCompare(b));
     $('tapis-zon').innerHTML = '<option value="">Semua zon</option>' + semua.map(z => '<option>' + escapeHtml(z) + '</option>').join('');
@@ -32,11 +40,24 @@
     papar();
   }
 
+  function ikutPeranan(p) {
+    // Orang lain log masuk selepas sesi tamat: jangan tinggalkan laci orang sebelumnya terbuka
+    if (buka && pengguna.nama && p.nama !== pengguna.nama) $('laci').close();
+    pengguna = p;
+    const ubah = bolehUbah();
+    $('siapa').textContent = p.nama + ', ' + (PERANAN[p.peranan] || p.peranan);
+    $('btn-zon').hidden = p.peranan !== 'pentadbir';
+    $('btn-simpan').hidden = $('formTang').hidden = $('t-nota').hidden = !ubah;
+    $('e-catatan').closest('.medan').hidden = p.peranan === 'wakil_zon';
+    $('e-catatan').placeholder = ubah ? 'Contoh: resit bayaran, waris untuk dihubungi' : '';
+  }
+
   function mintaMasuk(teks) {
     $('mula').hidden = true;
     if (teks) $('masuk-teks').textContent = teks;
     if (!$('masuk').open) $('masuk').showModal();
-    $('katalaluan').focus();
+    if (!$('logmasuk').value) { try { $('logmasuk').value = localStorage.getItem(KUNCI_NAMA) || ''; } catch (e) { /* mod peribadi */ } }
+    $($('logmasuk').value ? 'katalaluan' : 'logmasuk').focus();
   }
 
   async function mula() {
@@ -54,19 +75,20 @@
 
   async function masuk(e) {
     e.preventDefault();
-    const pw = $('katalaluan');
-    if (!semakMedan([[pw, pw.value ? '' : 'Isi kata laluan.']])) return;
+    const pw = $('katalaluan'), nm = $('logmasuk'), nama = nm.value.trim();
+    if (!semakMedan([[nm, nama ? '' : 'Isi nama log masuk.'], [pw, pw.value ? '' : 'Isi kata laluan.']])) return;
     await sibuk($('btn-masuk'), 'Menyemak…', async () => {
       try {
-        const data = await window.Api.apiPost('adminLogin', { password: pw.value });
+        const data = await window.Api.apiPost('adminLogin', { username: nama, password: pw.value });
         Auth.saveToken(data.token);
         pw.value = '';
+        try { localStorage.setItem(KUNCI_NAMA, nama); } catch (e) { /* mod peribadi */ }
         terima(data);
         $('papan').hidden = false;
         $('masuk').close();
         if (buka) toast('Sesi disambung. Tekan butang simpan sekali lagi.');
       } catch (x) {
-        ralatMedan(pw, x.message);
+        ralatMedan(pw, x.code === 'AUTH' ? 'Nama log masuk atau kata laluan salah.' : x.message);
         pw.select();
       }
     });
@@ -82,7 +104,7 @@
   }
 
   async function keluar() {
-    if (!await sahkan({ tajuk: 'Log keluar?', teks: 'Anda perlu memasukkan kata laluan semula untuk membuka senarai ahli.', ya: 'Log keluar' })) return;
+    if (!await sahkan({ tajuk: 'Log keluar?', teks: 'Akaun: ' + pengguna.nama + '. Anda perlu memasukkan kata laluan semula untuk membuka senarai ahli.', ya: 'Log keluar' })) return;
     const token = Auth.getToken();
     Auth.clearToken();
     ahli = []; buka = null;
@@ -120,7 +142,7 @@
     $('senarai').innerHTML = hasil.length ? hasil.map(({ a, t }) =>
       '<li><button type="button" data-ic="' + escapeHtml(a.ic) + '" data-i="' + ahli.indexOf(a) + '">' +
       '<span class="s-nama">' + escapeHtml(a.nama) + (t ? '<small>Tanggungan: ' + escapeHtml(t.nama) + '</small>' : '') + '</span>' +
-      '<span class="s-ic mono">' + fmtIC(a.ic) + '</span>' +
+      '<span class="s-ic mono">' + paparIC(a.ic) + '</span>' +
       '<span class="s-tel mono">' + fmtTel(a.tel) + '</span>' +
       '<span class="s-zon">' + escapeHtml(a.zon) + '</span>' +
       '<span class="s-tang">' + (a.tanggungan.length ? a.tanggungan.length + ' tanggungan' : '') + '</span>' +
@@ -150,10 +172,11 @@
     $('e-zon').innerHTML = zonPilih.map(z => '<option value="' + escapeHtml(z) + '">' + escapeHtml(z || 'Tiada zon') + '</option>').join('');
     const st = STATUS.some(s => s[0] === a.status) ? STATUS : STATUS.concat([[a.status, a.status]]);
     $('e-status').innerHTML = st.map(([k, l]) => '<label class="' + kelasStatus(k) + '"><input type="radio" name="status" value="' + escapeHtml(k) + '"' + (k === a.status ? ' checked' : '') + '><span>' + escapeHtml(l) + '</span></label>').join('');
-    $('e-nama').value = a.nama; $('e-ic').value = fmtIC(a.ic); $('e-tel').value = fmtTel(a.tel);
+    $('e-nama').value = a.nama; $('e-ic').value = paparIC(a.ic); $('e-tel').value = fmtTel(a.tel);
     $('e-zon').value = a.zon; $('e-alamat').value = a.alamat; $('e-catatan').value = a.catatan;
     ['e-nama', 'e-ic', 'e-tel', 't-nama', 't-ic', 't-tel'].forEach(id => ralatMedan($(id), ''));
     $('formTang').reset();
+    $('formAhli').querySelectorAll('input, select, textarea').forEach(x => { x.disabled = !bolehUbah(); });
     paparTanggungan();
     asalBorang = JSON.stringify(nilaiBorang());
     $('laci').showModal();
@@ -206,8 +229,8 @@
   function paparTanggungan() {
     $('t-kira').textContent = buka.tanggungan.length || '';
     $('t-senarai').innerHTML = buka.tanggungan.length ? buka.tanggungan.map((t, i) =>
-      '<li><div><strong>' + escapeHtml(t.nama) + '</strong><span class="mono">' + (fmtIC(t.ic) || 'Tiada IC') + (t.tel ? ', ' + fmtTel(t.tel) : '') + '</span></div>' +
-      '<button type="button" class="btn-ikon" data-padam="' + i + '" aria-label="Padam ' + escapeHtml(t.nama) + '">' + icon('padam') + '</button></li>').join('')
+      '<li><div><strong>' + escapeHtml(t.nama) + '</strong><span class="mono">' + (paparIC(t.ic) || 'Tiada IC') + (t.tel ? ', ' + fmtTel(t.tel) : '') + '</span></div>' +
+      (bolehUbah() ? '<button type="button" class="btn-ikon" data-padam="' + i + '" aria-label="Padam ' + escapeHtml(t.nama) + '">' + icon('padam') + '</button>' : '') + '</li>').join('')
       : '<li class="nota">Tiada tanggungan didaftarkan.</li>';
   }
 
